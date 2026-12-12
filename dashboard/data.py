@@ -76,25 +76,34 @@ def _table_path(table: str, sport: str) -> str:
 
 @st.cache_data(ttl=60, show_spinner=False)
 def _warehouse_version(sport: str = "nfl") -> str:
-    """Content stamp of the published warehouse, probed from two small
-    semantic tables. Every publish rewrites these, so the stamp changes
-    whenever new data lands; keying the hour-long caches on it means the
-    board can never keep showing pre-publish records after a publish."""
+    """Content stamp of the published warehouse. It must change on EVERY
+    kind of publish, so it probes more than row counts of form/results:
+    a lines-only publish (spreads/totals landing for already-listed
+    fixtures) changes neither, so upcoming line coverage is included or
+    the board can keep showing a fixture with no consensus for an hour."""
     try:
-        form = _con().execute(
+        form = _con().cursor().execute(
             f"SELECT count(*) FROM read_parquet('{_table_path('form', sport)}')").fetchone()[0]
-        results = _con().execute(
+        results = _con().cursor().execute(
             f"SELECT count(*) FROM read_parquet('{_table_path('results', sport)}')").fetchone()[0]
-        return f"{form}:{results}"
+        stamp = f"{form}:{results}"
     except Exception:
         return ""
+    try:
+        up = _con().cursor().execute(
+            "SELECT count(*), count(home_spread), count(over_under_line) "
+            f"FROM read_parquet('{_table_path('upcoming_all', sport)}')").fetchone()
+        stamp += f":{up[0]}:{up[1]}:{up[2]}"
+    except Exception:
+        pass
+    return stamp
 
 
 @st.cache_data(ttl=3600, show_spinner="Loading warehouse data…")
 def _load_cached(table: str, sport: str, version: str) -> pd.DataFrame:  # 'version' (no _) so Streamlit hashes it into the cache key
     path = _table_path(table, sport)
     try:
-        return _con().execute(f"SELECT * FROM read_parquet('{path}')").fetchdf()
+        return _con().cursor().execute(f"SELECT * FROM read_parquet('{path}')").fetchdf()
     except Exception as exc:  # surface a readable reason instead of a redacted crash
         raise RuntimeError(f"Failed to load {table} ({sport}) from {path}: {type(exc).__name__}: {_masked(str(exc))}") from None
 
