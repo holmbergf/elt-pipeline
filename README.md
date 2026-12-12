@@ -1,5 +1,6 @@
 # elt-pipeline
 
+[![ci](https://github.com/holmbergf/elt-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/holmbergf/elt-pipeline/actions/workflows/ci.yml)
 [![ingest](https://github.com/holmbergf/elt-pipeline/actions/workflows/ingest.yml/badge.svg)](https://github.com/holmbergf/elt-pipeline/actions/workflows/ingest.yml)
 [![ci/data-integration](https://github.com/holmbergf/elt-pipeline/actions/workflows/data-integration.yml/badge.svg)](https://github.com/holmbergf/elt-pipeline/actions/workflows/data-integration.yml)
 [![ci/dbt](https://github.com/holmbergf/elt-pipeline/actions/workflows/dbt.yml/badge.svg)](https://github.com/holmbergf/elt-pipeline/actions/workflows/dbt.yml)
@@ -15,7 +16,7 @@ The **Matchup Board** — upcoming NFL/NCAAF matchups with lines, market
 consensus, team form, trends, and consensus-band history — is a
 Streamlit app in [`dashboard/`](dashboard/):
 
-**▶ [Open the live board](https://YOUR-APP.streamlit.app)** <!-- TODO: replace with the deployed Streamlit app URL -->
+**▶ [Open the live board](https://dzzheeqfpuy774nutwccl2.streamlit.app/)**
 
 To run or deploy your own copy (it reads the published warehouse
 exports with a read-only R2 token), see
@@ -83,8 +84,10 @@ Covers NCAAF consensus┤  elt-ingest ─► └─ Iceberg nfl.raw_nfl_* / ncaa
   Consensus). It reads the published `data_warehouse/` Parquet exports
   from both buckets with a read-only R2 token (see
   [dashboard/README.md](dashboard/README.md)). Public read-only by
-  default (optional `app_password` gate); deployed on Streamlit
-  Community Cloud directly from this repository.
+  default (optional `app_password` gate); the live board deploys on
+  Streamlit Community Cloud from the standalone export
+  ([fholmberg/nfl-dashboard](https://github.com/fholmberg/nfl-dashboard),
+  refreshed via `dashboard/export_standalone.sh`).
 
 ## Repository structure
 
